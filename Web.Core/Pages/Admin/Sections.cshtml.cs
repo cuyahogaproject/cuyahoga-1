@@ -38,13 +38,19 @@ namespace Cuyahoga.Web.Core.Pages.Admin
 			Section section = this._sectionService.GetSectionById(deleteSectionId);
 			try
 			{
-				// First tell the module to remove its content.
+				// First tell the module to remove its content. A section of a module that isn't in the site (anymore) is
+				// deleted without it: the site doesn't know the content (when it refers to the section, the database
+				// refuses the delete).
 				ModuleBase module = this._moduleLoader.GetModuleFromSection(section);
-				if (module == null)
+				if (module != null)
 				{
-					throw new InvalidOperationException($"The module {section.ModuleType.Name} of the section is not available.");
+					module.DeleteModuleContent();
 				}
-				module.DeleteModuleContent();
+				else
+				{
+					this._logger.LogWarning("Section {SectionId} is deleted without its content: the module {Module} isn't available.",
+						section.Id, section.ModuleType.Name);
+				}
 				// Remove from all templates
 				foreach (Template template in this._sectionService.GetTemplatesBySection(section))
 				{

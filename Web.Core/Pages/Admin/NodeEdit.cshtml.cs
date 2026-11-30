@@ -560,10 +560,19 @@ namespace Cuyahoga.Web.Core.Pages.Admin
 			section.Node = ActiveNode;
 			try
 			{
-				// First tell the module to remove its content.
-				ModuleBase module = this._moduleLoader.GetModuleFromSection(section)
-					?? throw new InvalidOperationException($"The module {section.ModuleType.Name} of the section is not available.");
-				module.DeleteModuleContent();
+				// First tell the module to remove its content. A section of a module that isn't in the site (anymore) is
+				// deleted without it: the site doesn't know the content (when it refers to the section, the database
+				// refuses the delete).
+				ModuleBase module = this._moduleLoader.GetModuleFromSection(section);
+				if (module != null)
+				{
+					module.DeleteModuleContent();
+				}
+				else
+				{
+					this._logger.LogWarning("Section {SectionId} is deleted without its content: the module {Module} isn't available.",
+						section.Id, section.ModuleType.Name);
+				}
 				// No gap in the positions of the sections (the method wasn't made for this, but it works).
 				section.ChangeAndUpdatePositionsAfterPlaceholderChange(section.PlaceholderId, section.Position, false);
 				ActiveNode.Sections.Remove(section);

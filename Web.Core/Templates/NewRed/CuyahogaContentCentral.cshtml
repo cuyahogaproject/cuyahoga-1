@@ -1,0 +1,72 @@
+@* New Red: a page with a central block (image and text) above the content. The menu is in the navigation bar when no
+section or menu is in the navholder placeholder. *@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<title>@Model.Page.Title</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<cuyahoga-head-assets />
+</head>
+<body>
+<div id="container">
+	<!-- header -->
+	<div id="header">
+		<div id="logoarea"></div>
+	</div>
+	<!-- end header -->
+
+	<!-- main -->
+	<div id="main">
+
+		<!-- side -->
+		<div id="side">
+			<div id="sidetop"></div>
+			<div id="logincontent">
+				<cuyahoga-placeholder id="logincontent" />
+			</div>
+
+			<div class="clear"></div>
+
+			<div id="sidecontent">
+				<cuyahoga-placeholder id="side1content" />
+			</div>
+			<div id="sidebottom"></div>
+			<cuyahoga-placeholder id="side2content" />
+		</div>
+		<!-- end side -->
+
+		<!-- content -->
+		<div id="content">
+
+			<div id="navigationbar">
+				<div id="nav">
+					<cuyahoga-placeholder id="navholder" />
+					@if (Model.PlaceholderPickerControl == null && Model.GetPlaceholderContent("navholder") == null)
+					{
+						<vc:navigation-level-zero-one />
+					}
+				</div>
+				<div id="searcharea"><cuyahoga-placeholder id="searchinput" /></div>
+			</div>
+			<div id="contentCentral">
+				<div id="contentCentralImage"><cuyahoga-placeholder id="contentCentralImageholder" /></div>
+				<div id="contentCentralText"><cuyahoga-placeholder id="contentCentralHolder" /></div>
+				<div id="contentCentralBottom"></div>
+			</div>
+
+			<div class="clear"></div>
+
+			<div id="contentArticles">
+				<div id="contentArticlesTop"></div>
+				<div id="contentArticlesCentral"><cuyahoga-placeholder id="maincontent" /></div>
+				<div id="contentArticlesBottom"></div>
+			</div>
+		</div>
+		<!-- end content -->
+
+		<div class="clear"></div>
+	</div>
+	<!-- end main -->
+</div>
+</body>
+</html>

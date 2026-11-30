@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<hibernate-mapping xmlns="urn:nhibernate-mapping-2.2">
+	<class name="Cuyahoga.Modules.ForumArchive.Domain.ArchivedTopic, Cuyahoga.Modules.ForumArchive" table="cm_forumarchive_topic" mutable="false">
+
+		<!-- The id of the topic in YetAnotherForum. -->
+		<id name="Id" column="topicid" type="Int32">
+			<generator class="assigned" />
+		</id>
+
+		<many-to-one name="Forum" class="Cuyahoga.Modules.ForumArchive.Domain.ArchivedForum, Cuyahoga.Modules.ForumArchive" column="forumid" cascade="none" />
+		<property name="Title" column="title" type="String" length="200" />
+		<property name="StartedBy" column="startedby" type="String" length="100" />
+		<property name="Posted" column="posted" type="DateTime" />
+		<property name="LastPosted" column="lastposted" type="DateTime" />
+		<property name="LastPostedBy" column="lastpostedby" type="String" length="100" />
+		<property name="NumPosts" column="numposts" type="Int32" />
+		<property name="Views" column="views" type="Int32" />
+		<property name="IsSticky" column="issticky" type="Boolean" />
+
+	</class>
+</hibernate-mapping>

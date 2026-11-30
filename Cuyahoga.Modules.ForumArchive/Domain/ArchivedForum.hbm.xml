@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<hibernate-mapping xmlns="urn:nhibernate-mapping-2.2">
+	<!-- The archive is read-only: the import inserts and deletes, nothing is updated. -->
+	<class name="Cuyahoga.Modules.ForumArchive.Domain.ArchivedForum, Cuyahoga.Modules.ForumArchive" table="cm_forumarchive_forum" mutable="false">
+
+		<!-- The id of the forum in YetAnotherForum. -->
+		<id name="Id" column="forumid" type="Int32">
+			<generator class="assigned" />
+		</id>
+
+		<many-to-one name="Section" class="Cuyahoga.Core.Domain.Section, Cuyahoga.Core" column="sectionid" cascade="none" />
+		<property name="CategoryName" column="categoryname" type="String" length="100" />
+		<property name="CategorySortOrder" column="categorysortorder" type="Int32" />
+		<property name="Name" column="name" type="String" length="100" />
+		<property name="Description" column="description" type="String" length="255" />
+		<property name="SortOrder" column="sortorder" type="Int32" />
+		<property name="NumTopics" column="numtopics" type="Int32" />
+		<property name="NumPosts" column="numposts" type="Int32" />
+		<property name="LastPosted" column="lastposted" type="DateTime" />
+
+	</class>
+</hibernate-mapping>

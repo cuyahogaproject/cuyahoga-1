@@ -17,6 +17,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Web.Core\Cuyahoga.Web.Core.csproj" />
+    <!-- The modules with tests of their own code (the site loads them at runtime and doesn't reference them). -->
+    <ProjectReference Include="..\..\Cuyahoga.Modules.ForumArchive\Cuyahoga.Modules.ForumArchive.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The builders for site structures (Build.Node, Build.Role, ...) of the Core tests. -->

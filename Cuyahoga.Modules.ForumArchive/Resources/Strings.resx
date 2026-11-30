@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="READONLY" xml:space="preserve">
+    <value>This is a read-only archive of the forum.</value>
+  </data>
+  <data name="TOPICS" xml:space="preserve">
+    <value>Topics</value>
+  </data>
+  <data name="POSTS" xml:space="preserve">
+    <value>Posts</value>
+  </data>
+  <data name="LASTPOST" xml:space="preserve">
+    <value>Last post</value>
+  </data>
+  <data name="TOPIC" xml:space="preserve">
+    <value>Topic</value>
+  </data>
+  <data name="REPLIES" xml:space="preserve">
+    <value>Replies</value>
+  </data>
+  <data name="VIEWS" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="STARTEDBY" xml:space="preserve">
+    <value>Started by</value>
+  </data>
+  <data name="BY" xml:space="preserve">
+    <value>by</value>
+  </data>
+  <data name="STICKY" xml:space="preserve">
+    <value>Sticky</value>
+  </data>
+  <data name="EDITED" xml:space="preserve">
+    <value>edited</value>
+  </data>
+  <data name="PAGE" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="EMPTY" xml:space="preserve">
+    <value>The archive is empty.</value>
+  </data>
+  <data name="NOTFOUND" xml:space="preserve">
+    <value>This forum or topic isn't in the archive.</value>
+  </data>
+</root>

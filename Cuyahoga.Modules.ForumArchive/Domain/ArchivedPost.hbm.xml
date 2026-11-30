@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<hibernate-mapping xmlns="urn:nhibernate-mapping-2.2">
+	<class name="Cuyahoga.Modules.ForumArchive.Domain.ArchivedPost, Cuyahoga.Modules.ForumArchive" table="cm_forumarchive_post" mutable="false">
+
+		<!-- The id of the message in YetAnotherForum. -->
+		<id name="Id" column="postid" type="Int32">
+			<generator class="assigned" />
+		</id>
+
+		<many-to-one name="Topic" class="Cuyahoga.Modules.ForumArchive.Domain.ArchivedTopic, Cuyahoga.Modules.ForumArchive" column="topicid" cascade="none" />
+		<property name="PostedBy" column="postedby" type="String" length="100" />
+		<property name="Posted" column="posted" type="DateTime" />
+		<property name="Edited" column="edited" type="DateTime" />
+		<property name="Body" column="body" type="StringClob" />
+
+	</class>
+</hibernate-mapping>

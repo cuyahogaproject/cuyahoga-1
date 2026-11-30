@@ -41,6 +41,9 @@ builder.Services.AddCuyahogaCoreServices(container);
 // The files of the site: public files in wwwroot, install scripts in the site folder, data in the data folder.
 string dataPath = SitePaths.Configure(builder);
 
+// The health check of the host (Coolify, docker HEALTHCHECK): /health answers as soon as the site runs.
+builder.Services.AddHealthChecks();
+
 // The modules of the database, activated before every page of this site.
 builder.Services.AddSingleton<ModuleActivation>();
 builder.Services.AddScoped<SearchIndexUpdater>();
@@ -105,6 +108,8 @@ if (!app.Environment.IsDevelopment())
 	// The error page (Error.aspx).
 	app.UseExceptionHandler("/Error.aspx");
 }
+// First, so it doesn't need the database (or the installer).
+app.UseHealthChecks("/health");
 app.UseSiteFiles(dataPath);
 app.UseMiddleware<NHibernateSessionMiddleware>();
 // The admin folder without trailing slash goes to the folder (like IIS does), so the relative links of the admin pages

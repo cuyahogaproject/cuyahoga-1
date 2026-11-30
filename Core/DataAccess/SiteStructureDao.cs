@@ -6,6 +6,7 @@ using Cuyahoga.Core.Persistence;
 using NHibernate;
 
 using Cuyahoga.Core.Domain;
+using Cuyahoga.Core.Util;
 
 namespace Cuyahoga.Core.DataAccess
 {
@@ -32,11 +33,10 @@ namespace Cuyahoga.Core.DataAccess
 		{
 			ISession session = this._sessionManager.OpenSession();
 
-			// The query is case insensitive.
-			string hql = "from Site s where lower(s.SiteUrl) = :siteUrl1 or lower(s.SiteUrl) = :siteUrl2";
+			// The query is case insensitive, and allows a trailing slash and the default port (SiteUrls.GetLookupUrls).
+			string hql = "from Site s where lower(s.SiteUrl) in (:siteUrls)";
 			IQuery q = session.CreateQuery(hql);
-			q.SetString("siteUrl1", siteUrl.ToLower());
-			q.SetString("siteUrl2", siteUrl.ToLower() + "/"); // Also allow trailing slashes
+			q.SetParameterList("siteUrls", SiteUrls.GetLookupUrls(siteUrl));
 			q.SetCacheable(true);
 			q.SetCacheRegion("Sites");
 			return q.UniqueResult() as Site;
@@ -46,11 +46,10 @@ namespace Cuyahoga.Core.DataAccess
 		{
 			ISession session = this._sessionManager.OpenSession();
 
-			// The query is case insensitive.
-			string hql = "from SiteAlias sa where lower(sa.Url) = :url1 or lower(sa.Url) = :url2";
+			// The query is case insensitive, and allows a trailing slash and the default port (SiteUrls.GetLookupUrls).
+			string hql = "from SiteAlias sa where lower(sa.Url) in (:urls)";
 			IQuery q = session.CreateQuery(hql);
-			q.SetString("url1", url.ToLower());
-			q.SetString("url2", url.ToLower() + "/"); // Also allow trailing slashes
+			q.SetParameterList("urls", SiteUrls.GetLookupUrls(url));
 			q.SetCacheable(true);
 			q.SetCacheRegion("Sites");
 			return q.UniqueResult() as SiteAlias;

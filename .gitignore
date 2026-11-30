@@ -14,5 +14,6 @@ _ReSharper.*
 *.suo
 *.cache
 .vs/
+.idea/
 Web.Core/appsettings.local.json
 /*.user

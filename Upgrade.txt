@@ -9,160 +9,153 @@ Upgrading Cuyahoga
 ALWAYS BACKUP THE DATABASE AND THE FILES ON THE SERVER BEFORE UPGRADING!
 *****************************************************************************
 
-If you are running Cuyahoga 0.8.2 or higher, you can upgrade to a new version 
-by copying the new web files over the old files. The first user who accesses 
-the site after upgrading is redirected to the upgrade page after logging in 
-as administrator. Other users see a message that the site is being upgraded.
+These notes are for upgrading a Cuyahoga 1.7.0 site (or any version from 0.8.2,
+see the end of this file) to the current version.
 
-The upgrade page is always accessible for administrators at 
-CUYAHOGA_WEB_ROOT/Install/Upgrade.aspx. You might need that in case you get 
-a message that the site is being upgraded while you are the person who is 
-going to perform the upgrade.
-
-Don't forget to check your modules for upgrades via the module administration!
+Cuyahoga is an ASP.NET Core site now (Web.Core). The old WebForms site can't be
+upgraded by copying the new files over it: you replace it with a new site that
+uses the existing database and data.
 
 *****************************************************************************
-SPECIAL NOTE: THE SITE IS AN ASP.NET CORE SITE (WEB.CORE)
-- The WebForms site (the Web folder) is gone. Replace the old site with a
-  published Cuyahoga.Web.Core (dotnet publish Web.Core -c Release). In IIS: install
-  the ASP.NET Core Hosting Bundle and use an application pool with No Managed Code.
-  If the old site ran next to Web.Core (two applications), only the Web.Core
-  application remains.
-- Settings: the 'Cuyahoga.*' appSettings of Web.config (and Web.local.config) go
-  into the "Cuyahoga" section of appsettings.json or appsettings.local.json,
-  without the prefix ("Cuyahoga.ConnectionString" -> "ConnectionString"), or into
-  CUYAHOGA_* environment variables.
-- Data: copy the files, index and UserFiles folders of the old site into the data
-  folder ("DataPath" in appsettings.json, default App_Data), or point DataPath to a
-  folder that has them. UserFiles is still served at /UserFiles.
-- Templates are Razor layouts now. Custom templates need a layout in
-  Templates/{base path} and their stylesheets and images in
-  wwwroot/Templates/{base path}. Custom modules need an ASP.NET Core project (see
-  Web.Core/README.md).
-- Everyone logs in once more after the upgrade (the login cookie is new).
-- The file manager of the editor doesn't create thumbnails or resize images.
+BEFORE THE UPGRADE: REMOVE THE FLASH AND FORUM MODULES
+*****************************************************************************
+- Browsers no longer run Flash, so the Flash module is no longer part of Cuyahoga.
+  The Forum module has been removed as well.
+- In the OLD site, remove all Flash and Forum sections and uninstall these modules
+  via the module administration (Admin > Modules). After the upgrade the module
+  files are gone, so they can't be uninstalled anymore.
+  Uninstalling the Forum module deletes all forum posts, so back up the database
+  first if you want to keep them.
 
 *****************************************************************************
-SPECIAL NOTE: CONFIGURATION MOVED TO WEB.CONFIG
-- The Castle configuration files in /Config (properties.config, facilities.config
-  and services.config) are gone. Services are registered in code, and the settings
-  are 'Cuyahoga.*' appSettings in Web.config.
-- Copy your settings from the old /Config/properties.config:
-    connectionString  -> Cuyahoga.ConnectionString
-    nhibernateDriver  -> Cuyahoga.NHibernateDriver
-    nhibernateDialect -> Cuyahoga.NHibernateDialect
-    smtpHost, smtpPort, smtpUsername, smtpPassword, emailEncoding
-                      -> Cuyahoga.SmtpHost, Cuyahoga.SmtpPort, ...
-    tempDir           -> Cuyahoga.TempDir
-  Put them in Web.config, or in a Web.local.config next to Web.config that
-  overrides the appSettings of Web.config (see the comment in Web.config).
-- The <CuyahogaSettings> section of Web.config is merged into appSettings as well:
-    TemplateDir, SuperUser, AdministratorRole, RedirectToLoginWhenAccessDenied,
-    SearchIndexDir, InstantIndexing
-                      -> Cuyahoga.TemplateDir, Cuyahoga.SuperUser, ...
-    SitemapHandler:defaultPagePriorty        -> Cuyahoga.SitemapDefaultPagePriority
-    SitemapHandler:defaultPageUpdateFrequency -> Cuyahoga.SitemapDefaultPageUpdateFrequency
-    SMTPServer                               -> Cuyahoga.SmtpHost
-  ImageDir and FCKeditor:UserFilesPath were not used and are gone.
-- Custom changes in services.config have to move to code (Windsor registrations).
-- Remove the /Config folder.
-- Cuyahoga uses Castle Windsor 6, Castle.Core 5 and log4net 2. Custom modules that
-  use the container directly: AddComponent and the kernel indexers (kernel[typeof(X)],
-  kernel["key"]) don't exist anymore; use Register(Component.For<X>()...) and Resolve.
+UPGRADE STEPS
+*****************************************************************************
+1. Publish the new site (dotnet publish Web.Core -c Release), or take the binary
+   distribution (see Install-binary.txt).
+
+2. Replace the old site with the new one. In IIS: install the ASP.NET Core Hosting
+   Bundle 10 and use an application pool with No Managed Code. If the old site ran
+   next to Web.Core (two applications), only the Web.Core application remains.
+
+3. Move the settings. Web.config and /Config are gone: the settings are in the
+   "Cuyahoga" section of appsettings.json, or of appsettings.local.json next to it
+   (optional, overrides appsettings.json; put passwords there). Environment
+   variables override both, for example CUYAHOGA_CONNECTIONSTRING.
+
+       {
+         "Cuyahoga": {
+           "ConnectionString": "Server=(local);Database=Cuyahoga;User Id=***;Password=***",
+           "SmtpHost": "mail.example.com"
+         }
+       }
+
+   From /Config/properties.config (1.7.0):
+     connectionString   -> ConnectionString
+     nhibernateDriver   -> NHibernateDriver
+     nhibernateDialect  -> NHibernateDialect
+     smtpHost, smtpPort, smtpUsername, smtpPassword, emailEncoding
+                        -> SmtpHost, SmtpPort, SmtpUsername, SmtpPassword, EmailEncoding
+     tempDir            -> TempDir
+
+   From the <CuyahogaSettings> section of Web.config (1.7.0):
+     TemplateDir, SuperUser, AdministratorRole, RedirectToLoginWhenAccessDenied,
+     SearchIndexDir, InstantIndexing
+                        -> the same names
+     SitemapHandler:defaultPagePriorty         -> SitemapDefaultPagePriority
+     SitemapHandler:defaultPageUpdateFrequency -> SitemapDefaultPageUpdateFrequency
+     SMTPServer                                -> SmtpHost
+   ImageDir and FCKeditor:UserFilesPath are not used anymore.
+
+   Custom changes in services.config have to move to code (Windsor registrations).
+
+4. Check the database driver (see also Install.txt). The old MySql.Data and
+   Npgsql assemblies are replaced with MySqlConnector and Npgsql 8:
+   - SQL Server: NHibernate.Driver.SqlClientDriver with
+     NHibernate.Dialect.MsSql2005Dialect (the defaults).
+   - MySQL: NHibernateDriver "Cuyahoga.Core.Persistence.MySqlConnectorDriver,
+     Cuyahoga.Core", NHibernateDialect NHibernate.Dialect.MySQL55Dialect, and add
+     'Allow User Variables=true' to the connection string (the install and upgrade
+     scripts use user variables).
+   - PostgreSQL: NHibernate.Driver.NpgsqlDriver with
+     NHibernate.Dialect.PostgreSQL83Dialect. Npgsql uses 'Host=...;Username=...' in
+     the connection string.
+   MySQL 5.6+ and MySQL 8 don't give TIMESTAMP columns a default anymore. New
+   installations get 'DEFAULT CURRENT_TIMESTAMP' for the inserttimestamp columns.
+   For an existing database that you move to a newer MySQL server, add that default
+   to the inserttimestamp columns yourself.
+
+5. Copy the data. Copy the files, index and UserFiles folders of the old site into
+   the data folder ("DataPath" in appsettings.json, default App_Data), or point
+   DataPath to a folder that has them. UserFiles is still served at /UserFiles.
+   The site needs write access to the data folder (and to wwwroot/Templates to edit
+   the template stylesheets in the site administration).
+
+6. Run the upgrade. Browse to the site and log in as administrator. When the
+   database is older than this version, you are redirected to the upgrade page
+   (a 1.7.0 database needs no changes, so the site starts right away). Other users
+   see a message that the site is being upgraded. The upgrade page is always accessible for administrators at
+   CUYAHOGA_WEB_ROOT/Install/Upgrade.aspx, in case you get the message that the site
+   is being upgraded while you are the person who is going to perform the upgrade.
+   Everyone logs in once more after the upgrade (the login cookie is new).
+
+7. Check the modules for upgrades via the module administration (Admin > Modules).
+
+8. Rebuild the search index via Admin > Rebuild index. Cuyahoga uses Lucene.Net
+   4.8, which can't read the search index of older versions. Until the index is
+   rebuilt, search finds nothing; the old index is replaced automatically.
+
+The URLs of the pages (public and admin) haven't changed.
 
 *****************************************************************************
-SPECIAL NOTE: NHIBERNATE SESSIONS AND TRANSACTIONS
-- The Castle NHibernate and AutoTx facilities have been replaced with
-  Cuyahoga.Core.Persistence. When you keep your own Web.config, replace the
-  NHibernateSessionWebModule entry (httpModules and system.webServer/modules) with
-    <add name="NHibernateSessionModule" type="Cuyahoga.Web.HttpModules.NHibernateSessionModule, Cuyahoga.Web" />
-- Custom modules: replace 'using Castle.Facilities.NHibernateIntegration;' and
-  'using Castle.Services.Transaction;' with 'using Cuyahoga.Core.Persistence;'.
+CUSTOM TEMPLATES
+*****************************************************************************
+Templates are Razor layouts now instead of user controls. A custom template needs
+a layout in Templates/{base path} with the name of the former user control
+(Templates/MyTemplate/Cuyahoga.ascx -> Templates/MyTemplate/Cuyahoga.cshtml), and
+its stylesheets and images in wwwroot/Templates/{base path}. Use the built-in
+templates as an example and see Web.Core/README.md.
+
+*****************************************************************************
+CUSTOM MODULES
+*****************************************************************************
+- The WebForms user controls and admin pages of a module need an ASP.NET Core
+  project: module views (ModuleViewComponent) and admin pages (Razor Pages). See
+  Web.Core/README.md and the projects of the built-in modules.
+- Castle Windsor 6 and Castle.Core 5: AddComponent and the kernel indexers
+  (kernel[typeof(X)], kernel["key"]) don't exist anymore; use
+  Register(Component.For<X>()...) and Resolve.
+- The Castle NHibernate and AutoTx facilities are replaced with
+  Cuyahoga.Core.Persistence: replace 'using Castle.Facilities.NHibernateIntegration;'
+  and 'using Castle.Services.Transaction;' with 'using Cuyahoga.Core.Persistence;'.
   ISessionManager, [Transactional] and [Transaction] work as before.
-- Remove Castle.Facilities.AutoTx.dll, Castle.Facilities.NHibernateIntegration.dll
-  and Castle.Services.Transaction.dll from the bin folder.
-
-*****************************************************************************
-SPECIAL NOTE: NHIBERNATE 5
-- Cuyahoga uses NHibernate 5.5. NHibernate 5 only supports generic collections,
-  so the collections of the domain classes are generic now (for example
-  Node.ChildNodes is IList<Node> and Section.Settings is IDictionary<string, string>).
-- Custom modules: map collections with IList<T>, ISet<T> or IDictionary<TKey, TValue>
-  instead of IList, Iesi.Collections.ISet or IDictionary.
+- NHibernate 5.5 only supports generic collections, so the collections of the
+  domain classes are generic now (for example Node.ChildNodes is IList<Node> and
+  Section.Settings is IDictionary<string, string>). Map collections with IList<T>,
+  ISet<T> or IDictionary<TKey, TValue> instead of IList, Iesi.Collections.ISet or
+  IDictionary.
 - The indexer of a generic dictionary throws when a key doesn't exist, where the
   old IDictionary returned null. Read section settings and connections with
   Section.Settings.GetValueOrDefault("NAME") (using Cuyahoga.Core.Util).
-- Web.config needs a binding redirect for NHibernate to 5.5.0.0 (see the runtime
-  section of the Web.config that comes with Cuyahoga).
-- NHibernate.Caches.SysCache.dll comes from the NHibernate.Caches.SysCache package now.
 
 *****************************************************************************
-SPECIAL NOTE: DATABASE DRIVERS (MYSQL AND POSTGRESQL)
-- The old MySql.Data and Npgsql assemblies in /lib are gone. Cuyahoga comes with
-  current drivers: MySqlConnector for MySQL and Npgsql 8 for PostgreSQL.
-- MySQL: set Cuyahoga.NHibernateDriver to
-  "Cuyahoga.Core.Persistence.MySqlConnectorDriver, Cuyahoga.Core", Cuyahoga.NHibernateDialect
-  to NHibernate.Dialect.MySQL55Dialect and add 'Allow User Variables=true' to the
-  connection string (the install and upgrade scripts use user variables).
-- PostgreSQL: NHibernate.Driver.NpgsqlDriver with NHibernate.Dialect.PostgreSQL83Dialect.
-  Npgsql uses 'Host=...;Username=...' in the connection string.
-- MySQL 5.6+ and MySQL 8 don't give TIMESTAMP columns a default anymore. New
-  installations get 'DEFAULT CURRENT_TIMESTAMP' for the inserttimestamp columns. For an
-  existing database that you move to a newer MySQL server, add that default to the
-  inserttimestamp columns yourself.
+KNOWN DIFFERENCES
+*****************************************************************************
+- The file manager of the editor doesn't create thumbnails or resize images.
 
 *****************************************************************************
-SPECIAL NOTE: REBUILD THE SEARCH INDEX
-- Cuyahoga uses Lucene.Net 4.8, which can't read the search index of older
-  versions. After upgrading, rebuild the index via Admin > Rebuild index.
-  Until then search finds nothing; the old index is replaced automatically.
-- Lucene.Net 4.8 needs binding redirects for its dependencies (System.Memory,
-  System.Runtime.CompilerServices.Unsafe, ...); see the runtime section of the
-  Web.config that comes with Cuyahoga.
+Upgrading from versions older than 1.7.0
+*****************************************************************************
+The upgrade scripts of the database go back to 0.8.2, so the steps above work for
+every version from 0.8.2. Your old settings may be in a different place than
+described above:
+- 1.0.x: the database settings are in Web.config.
+- 1.5.0 to 1.7.0: the database settings are in /Config/properties.config.
+Custom modules that were written for NHibernate 1.0 or 1.2 need the changes above
+as well.
 
-*****************************************************************************
-SPECIAL NOTE: THE FLASH AND FORUM MODULES HAVE BEEN REMOVED
-- Browsers no longer run Flash, so the Flash module is no longer part of Cuyahoga.
-  The Forum module has been removed as well.
-- BEFORE copying the new files, remove all Flash and Forum sections and uninstall
-  these modules via the module administration (Admin > Modules). After the
-  upgrade the module files are gone, so they can't be uninstalled anymore.
-  Uninstalling the Forum module deletes all forum posts, so back up the
-  database first if you want to keep them.
-
-*****************************************************************************
-SPECIAL NOTE FOR USERS UPGRADING FROM 1.5.0 to 1.5.1
-- If you have any custom modules in 1.5.0 that use NHibernate, you'll have to
-  change these modules to be compatible with NHibernate 1.2.0, see
-  http://www.hibernate.org/407.html for the migration guide. 
-- Make sure you have a backup of Web.config and /Config/properties.config
-- After extracting/copying the new files, copy the original properties.config 
-  back and optionally change the new Web.config to match your original 
-  Web.config. 
-- By default, the installer only upgrades the core modules. After upgrading,
-  check the module admin page at CUYAHOGA_WEB_ROOT/Admin/Modules.aspx and
-  optionally upgrade the modules that have available updates.
-*****************************************************************************
-
-*****************************************************************************
-SPECIAL NOTE FOR USERS UPGRADING FROM 1.0.x to 1.5.0 AND NEWER:
-*****************************************************************************
-- From version 1.5, Cuyahoga needs the .NET 2.0 framework. Make sure it is
-  installed and your website is set to use the 2.0 framework (via IIS 
-  administration).
-- Make a backup of your old web.config. The new installation contains a new
-  web.config without database connection info that has moved to 
-  /Config/properties.config.
-- Edit /Config/properties.config and copy the database connection info 
-  (connectionString, nhibernateDriver and nhibernateDialect) from the 
-  old web.config.
-
-*****************************************************************************
-Upgrading from versions pre-0.8.2
-*****************************************************************************
-Users upgrading from a pre-0.8.2 version must first update the database to
-the 0.8.2 version with the scripts in the /Database directory of Cuyahoga 1.7.0
-or an earlier release (this version doesn't include them anymore). If you don't know
-which version you are running, you can find it in the cuyahoga_version table.
-If the cuyahoga_version table doesn't exist yet, check the properties of the
+Users upgrading from a pre-0.8.2 version must first update the database to the
+0.8.2 version with the scripts in the /Database directory of Cuyahoga 1.7.0 or an
+earlier release (this version doesn't include them anymore). If you don't know
+which version you are running, you can find it in the cuyahoga_version table. If
+the cuyahoga_version table doesn't exist yet, check the properties of the
 Cuyahoga.Core.dll assembly (version tab).

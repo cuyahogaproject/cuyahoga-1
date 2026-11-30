@@ -1,8 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
   The Downloads module: the module class, the domain, the NHibernate mappings and the file type icons.
-  netstandard2.0, so the WebForms site and the ASP.NET Core site (Web.Core) both load it. Its views and admin pages
-  are in Cuyahoga.Modules.Downloads.Mvc.
+  netstandard2.0, like Cuyahoga.Core. Its views and admin pages are in Cuyahoga.Modules.Downloads.Mvc.
   -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>

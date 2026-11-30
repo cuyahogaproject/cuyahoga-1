@@ -1,8 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <!--
-  The RemoteContent module: the module class, the domain and the NHibernate mappings. netstandard2.0, so the WebForms
-  site and the ASP.NET Core site (Web.Core) both load it. Its views and admin pages are in
-  Cuyahoga.Modules.RemoteContent.Mvc.
+  The RemoteContent module: the module class, the domain and the NHibernate mappings. netstandard2.0, like
+  Cuyahoga.Core. Its views and admin pages are in Cuyahoga.Modules.RemoteContent.Mvc.
   -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>

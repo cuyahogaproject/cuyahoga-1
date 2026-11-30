@@ -26,6 +26,10 @@ BEFORE THE UPGRADE: REMOVE THE FLASH AND FORUM MODULES
   files are gone, so they can't be uninstalled anymore.
   Uninstalling the Forum module deletes all forum posts, so back up the database
   first if you want to keep them.
+- The YetAnotherForum module doesn't run on the new site either.
+- A page with a section of a module that isn't in the new site can't be shown.
+  Delete those sections after the upgrade (Admin > Site, or Admin > Sections);
+  Admin > Modules lists their module types as 'Not available'.
 
 *****************************************************************************
 UPGRADE STEPS

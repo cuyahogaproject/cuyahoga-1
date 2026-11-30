@@ -106,7 +106,17 @@ namespace Cuyahoga.Web.Core.Pages.Admin
 
 		private ModuleRow CreateRow(ModuleType moduleType)
 		{
-			DatabaseInstaller installer = CreateInstaller(moduleType.Name, moduleType.AssemblyName);
+			DatabaseInstaller installer;
+			try
+			{
+				installer = CreateInstaller(moduleType.Name, moduleType.AssemblyName);
+			}
+			catch (Exception ex) when (ex is FileNotFoundException or FileLoadException or BadImageFormatException)
+			{
+				// A module type of the database whose module isn't in the site (anymore), for example a module that was
+				// removed from Cuyahoga: nothing to install, upgrade or uninstall here.
+				return new ModuleRow(moduleType, false, false, false, false, "Not available: the module isn't in this site");
+			}
 			string status;
 			if (installer.CurrentVersionInDatabase != null)
 			{

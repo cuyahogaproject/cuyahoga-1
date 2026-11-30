@@ -1,0 +1,137 @@
+@model ForumArchiveModel
+@* The archive: the forums (Board), the topics of a forum (Forum) or the posts of a topic (Topic). The template styles
+   the tables and links; the styles below only lay out the archive. *@
+<style>
+	.forumarchive table { width: 100%; border-collapse: collapse; margin: .5em 0 1em; }
+	.forumarchive th, .forumarchive td { text-align: left; vertical-align: top; padding: .35em .5em; border-bottom: 1px solid #ddd; }
+	.forumarchive th.num, .forumarchive td.num { text-align: right; white-space: nowrap; }
+	.forumarchive .notice { padding: .5em .75em; margin-bottom: 1em; background: #f4f4f4; border: 1px solid #ddd; }
+	.forumarchive .breadcrumbs { margin-bottom: 1em; }
+	.forumarchive .description, .forumarchive .meta { font-size: 85%; color: #666; }
+	.forumarchive .post { margin-bottom: 1.25em; border: 1px solid #ddd; }
+	.forumarchive .post-header { padding: .35em .75em; background: #f4f4f4; border-bottom: 1px solid #ddd; }
+	.forumarchive .post-header a { float: right; }
+	.forumarchive .post-body { padding: .75em; overflow-wrap: anywhere; }
+	.forumarchive .post-body img { max-width: 100%; }
+	.forumarchive .post.target { border-color: #999; }
+	.forumarchive blockquote.quote { margin: .5em 0; padding: .5em .75em; border-left: 3px solid #ccc; background: #fafafa; }
+	.forumarchive blockquote.quote cite { display: block; font-style: normal; font-weight: bold; margin-bottom: .25em; }
+	.forumarchive pre.code { overflow-x: auto; padding: .5em .75em; background: #f6f6f6; border: 1px solid #e0e0e0; }
+	.forumarchive .pages { margin: .5em 0 1em; }
+	.forumarchive .pages a, .forumarchive .pages strong, .forumarchive .pages span { margin-right: .4em; }
+</style>
+<div class="forumarchive">
+	<p class="notice">
+		@Model.Text("READONLY")
+		@if (Model.Notice != null)
+		{
+			<br />@Model.Notice
+		}
+	</p>
+	@if (Model.Breadcrumbs.Count > 1)
+	{
+		<div class="breadcrumbs">
+			@for (int i = 0; i < Model.Breadcrumbs.Count - 1; i++)
+			{
+				<a href="@Model.Breadcrumbs[i].Url">@Model.Breadcrumbs[i].Text</a>@: &raquo;
+			}
+			@Model.Breadcrumbs[^1].Text
+		</div>
+	}
+
+	@switch (Model.View)
+	{
+		case ForumArchiveView.Board:
+			if (Model.Categories.Count == 0)
+			{
+				<p>@Model.Text("EMPTY")</p>
+			}
+			foreach (var category in Model.Categories)
+			{
+				<table>
+					<tr>
+						<th>@category.Name</th>
+						<th class="num">@Model.Text("TOPICS")</th>
+						<th class="num">@Model.Text("POSTS")</th>
+						<th class="num">@Model.Text("LASTPOST")</th>
+					</tr>
+					@foreach (var forum in category.Forums)
+					{
+						<tr>
+							<td>
+								<a href="@forum.Url">@forum.Name</a>
+								@if (!String.IsNullOrEmpty(forum.Description))
+								{
+									<div class="description">@forum.Description</div>
+								}
+							</td>
+							<td class="num">@forum.NumTopics</td>
+							<td class="num">@forum.NumPosts</td>
+							<td class="num">@forum.LastPosted</td>
+						</tr>
+					}
+				</table>
+			}
+			break;
+
+		case ForumArchiveView.Forum:
+			<partial name="~/Modules/ForumArchive/_Pages.cshtml" model="Model" />
+			<table>
+				<tr>
+					<th>@Model.Text("TOPIC")</th>
+					<th class="num">@Model.Text("REPLIES")</th>
+					<th class="num">@Model.Text("VIEWS")</th>
+					<th class="num">@Model.Text("LASTPOST")</th>
+				</tr>
+				@foreach (var topic in Model.Topics)
+				{
+					<tr>
+						<td>
+							@if (topic.IsSticky)
+							{
+								<strong>@Model.Text("STICKY"):</strong>
+							}
+							<a href="@topic.Url">@topic.Title</a>
+							<div class="meta">@Model.Text("STARTEDBY") @topic.StartedBy</div>
+						</td>
+						<td class="num">@topic.Replies</td>
+						<td class="num">@topic.Views</td>
+						<td class="num">
+							<a href="@topic.LastPageUrl">@topic.LastPosted</a>
+							<div class="meta">@Model.Text("BY") @topic.LastPostedBy</div>
+						</td>
+					</tr>
+				}
+			</table>
+			<partial name="~/Modules/ForumArchive/_Pages.cshtml" model="Model" />
+			break;
+
+		case ForumArchiveView.Topic:
+			<partial name="~/Modules/ForumArchive/_Pages.cshtml" model="Model" />
+			@foreach (var post in Model.Posts)
+			{
+				<div class="post@(post.Id == Model.ScrollToPost ? " target" : "")" id="post@(post.Id)">
+					<div class="post-header">
+						<a href="#post@(post.Id)">#</a>
+						<strong>@post.PostedBy</strong>
+						<span class="meta">@post.Posted</span>
+						@if (post.Edited != null)
+						{
+							<span class="meta">(@Model.Text("EDITED") @post.Edited)</span>
+						}
+					</div>
+					<div class="post-body">@post.Body</div>
+				</div>
+			}
+			<partial name="~/Modules/ForumArchive/_Pages.cshtml" model="Model" />
+			if (Model.ScrollToPost != null)
+			{
+				<script>document.getElementById('post@(Model.ScrollToPost)').scrollIntoView();</script>
+			}
+			break;
+
+		default:
+			<p>@Model.Text("NOTFOUND")</p>
+			break;
+	}
+</div>

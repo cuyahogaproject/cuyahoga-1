@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!--
+  The ForumArchive module: a read-only archive of a YetAnotherForum (YAF.NET 1.9) board. The module class, the domain
+  and the NHibernate mappings, the archive on the public pages (view component, BBCode), the import from the YAF tables
+  (Import, Pages/Modules/ForumArchive), the texts (Resources) and the install scripts. See README.md.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cuyahoga.Modules.ForumArchive</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- The version is in Properties/AssemblyInfo.cs: the module installer compares it with the database. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Deploy the module into the site after each build (Directory.Build.targets). -->
+    <CuyahogaModule>true</CuyahogaModule>
+    <CuyahogaModuleName>ForumArchive</CuyahogaModuleName>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.hbm.xml" />
+    <CuyahogaModuleFile Include="Install\Database\**\*.sql" DeployTo="Modules\ForumArchive\Install\Database\" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+    The site: Cuyahoga.Core and the base classes for modules (Cuyahoga.Web.Mvc). Not copied: the site has these
+    assemblies, and it loads the module at runtime.
+    -->
+    <ProjectReference Include="..\Web.Core\Cuyahoga.Web.Core.csproj" Private="false" />
+  </ItemGroup>
+</Project>

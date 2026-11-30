@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="READONLY" xml:space="preserve">
+    <value>Dit is een alleen-lezen archief van het forum.</value>
+  </data>
+  <data name="TOPICS" xml:space="preserve">
+    <value>Onderwerpen</value>
+  </data>
+  <data name="POSTS" xml:space="preserve">
+    <value>Berichten</value>
+  </data>
+  <data name="LASTPOST" xml:space="preserve">
+    <value>Laatste bericht</value>
+  </data>
+  <data name="TOPIC" xml:space="preserve">
+    <value>Onderwerp</value>
+  </data>
+  <data name="REPLIES" xml:space="preserve">
+    <value>Reacties</value>
+  </data>
+  <data name="VIEWS" xml:space="preserve">
+    <value>Bekeken</value>
+  </data>
+  <data name="STARTEDBY" xml:space="preserve">
+    <value>Gestart door</value>
+  </data>
+  <data name="BY" xml:space="preserve">
+    <value>door</value>
+  </data>
+  <data name="STICKY" xml:space="preserve">
+    <value>Vastgezet</value>
+  </data>
+  <data name="EDITED" xml:space="preserve">
+    <value>bewerkt</value>
+  </data>
+  <data name="PAGE" xml:space="preserve">
+    <value>Pagina</value>
+  </data>
+  <data name="EMPTY" xml:space="preserve">
+    <value>Het archief is leeg.</value>
+  </data>
+  <data name="NOTFOUND" xml:space="preserve">
+    <value>Dit forum of onderwerp staat niet in het archief.</value>
+  </data>
+</root>

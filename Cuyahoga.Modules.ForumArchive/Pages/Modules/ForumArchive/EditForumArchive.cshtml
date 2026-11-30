@@ -1,0 +1,92 @@
+@page "/Modules/ForumArchive/EditForumArchive.aspx"
+@model Cuyahoga.Modules.ForumArchive.Pages.Modules.ForumArchive.EditForumArchiveModel
+@{
+	bool isPost = Microsoft.AspNetCore.Http.HttpMethods.IsPost(Request.Method);
+}
+			<div id="moduleadminpane">
+				<h1>Forum archive</h1>
+				<div class="group">
+					<h4>Archive</h4>
+					<p>
+						The archive of this section has @Model.Counts.Forums forums, @Model.Counts.Topics topics and
+						@Model.Counts.Posts posts.
+					</p>
+				</div>
+				<div class="group">
+					<h4>Import from YetAnotherForum</h4>
+					@if (!Model.HasYafTables)
+					{
+						<p>
+							There are no YetAnotherForum tables (yaf_*) in the database of the site. The import reads
+							the forum of the YetAnotherForum module of Cuyahoga, which keeps its tables in the database
+							of the site.
+						</p>
+					}
+					else
+					{
+						if (Model.Boards.Count > 1)
+						{
+							<p>
+								Board:
+								@foreach (var board in Model.Boards)
+								{
+									if (board.Id == Model.BoardId)
+									{
+										<strong>@board.Name</strong>
+									}
+									else
+									{
+										<a href="EditForumArchive.aspx@(Model.BaseQueryString)&amp;BoardId=@board.Id">@board.Name</a>
+									}
+									@:&nbsp;
+								}
+							</p>
+						}
+						if (Model.BoardId != null)
+						{
+							<input type="hidden" name="BoardId" value="@Model.BoardId" />
+							<p>
+								The forums to archive. Forums that guests couldn't read, hidden forums and test forums
+								aren't selected. Only approved posts that aren't deleted are archived, with the names of
+								their authors (no e-mail addresses, IP addresses or profiles); attachments and polls
+								aren't.
+							</p>
+							<table class="tbl">
+								<tr>
+									<th></th>
+									<th>Category</th>
+									<th>Forum</th>
+									<th>Topics</th>
+									<th>Posts</th>
+									<th>Remarks</th>
+								</tr>
+								@foreach (var forum in Model.Forums)
+								{
+									bool selected = isPost ? Model.ForumIds.Contains(forum.Id) : forum.ArchiveByDefault;
+									<tr>
+										<td style="text-align:center">
+											<input type="checkbox" name="ForumIds" value="@forum.Id" id="forum@(forum.Id)" checked="@selected" />
+										</td>
+										<td>@forum.CategoryName</td>
+										<td><label for="forum@(forum.Id)">@forum.Name</label></td>
+										<td>@forum.NumTopics</td>
+										<td>@forum.NumPosts</td>
+										<td>
+											@(String.Join(", ", new[]
+											{
+												forum.GuestCanRead ? null : "not public",
+												forum.IsHidden ? "hidden" : null,
+												forum.IsTest ? "test forum" : null
+											}.Where(remark => remark != null)))
+										</td>
+									</tr>
+								}
+							</table>
+							<p>
+								<input type="submit" name="btnImport" value="Import" id="p_btnImport"
+									onclick="return confirm('The import replaces the content of the archive. Continue?');" />
+							</p>
+						}
+					}
+				</div>
+			</div>

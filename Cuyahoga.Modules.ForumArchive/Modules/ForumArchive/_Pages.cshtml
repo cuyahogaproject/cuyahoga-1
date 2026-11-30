@@ -1,0 +1,23 @@
+@model ForumArchiveModel
+@* The page links of a forum or a topic. *@
+@if (Model.Pages.Count > 0)
+{
+	<div class="pages">
+		@Model.Text("PAGE"):
+		@foreach (var link in Model.Pages)
+		{
+			if (link.Url == null)
+			{
+				<span>@link.Text</span>
+			}
+			else if (link.IsCurrent)
+			{
+				<strong>@link.Text</strong>
+			}
+			else
+			{
+				<a href="@link.Url">@link.Text</a>
+			}
+		}
+	</div>
+}

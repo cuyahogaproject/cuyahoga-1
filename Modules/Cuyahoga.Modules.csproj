@@ -1,21 +1,37 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <!--
-  The built-in modules (StaticHtml, User, Search, Sitemap, LanguageSwitcher): the module classes, the NHibernate
-  mappings, the e-mail templates (register, reset password) and the flags of the language switcher. netstandard2.0, like
-  Cuyahoga.Core. Their views and admin pages are in Cuyahoga.Modules.Mvc.
+  The built-in modules (StaticHtml, User, Search, Sitemap, LanguageSwitcher): the module classes and the NHibernate
+  mappings, one view component per module with its views in Modules/{Module}/, the admin pages in
+  Pages/Modules/{Module}/, the texts in {Module}/Resources (the resources {namespace of the view
+  component}.Resources.Strings), the e-mail templates (register, reset password) and the flags of the language
+  switcher. They are installed with Cuyahoga.Core (the install scripts are in Web.Core/Install/Modules), so the
+  assembly goes next to those scripts.
   -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Cuyahoga.Modules</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- The version is in Properties/AssemblyInfo.cs: the module installer compares it with the database. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Deploy the module into the site after each build (Directory.Build.targets). -->
     <CuyahogaModule>true</CuyahogaModule>
+    <CuyahogaModuleBinDir>Install\Modules\bin\</CuyahogaModuleBinDir>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**\*.hbm.xml" />
     <CuyahogaModuleFile Include="LanguageSwitcher\Images\**\*" DeployTo="Modules\LanguageSwitcher\Images\" />
     <CuyahogaModuleFile Include="User\EmailTemplates\*.txt" DeployTo="Modules\User\EmailTemplates\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Core\Cuyahoga.Core.csproj" />
+    <!--
+    The site: Cuyahoga.Core and the base classes for modules (Cuyahoga.Web.Mvc). Not copied: the site has these
+    assemblies, and it loads the module at runtime.
+    -->
+    <ProjectReference Include="..\Web.Core\Cuyahoga.Web.Core.csproj" Private="false" />
   </ItemGroup>
 </Project>

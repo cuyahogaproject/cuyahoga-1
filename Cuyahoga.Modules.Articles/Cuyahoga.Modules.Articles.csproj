@@ -1,19 +1,33 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <!--
-  The Articles module: the module class, the domain, data access and the NHibernate mappings. netstandard2.0, like
-  Cuyahoga.Core. Its views and admin pages are in Cuyahoga.Modules.Articles.Mvc.
+  The Articles module: the module class, the domain, data access and the NHibernate mappings, the views on the public
+  pages (view component, controller for the comments), the admin pages (Pages/Modules/Articles), the texts (Resources)
+  and the install scripts.
   -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Cuyahoga.Modules.Articles</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- The version is in Properties/AssemblyInfo.cs: the module installer compares it with the database. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Deploy the module into the site after each build (Directory.Build.targets). -->
     <CuyahogaModule>true</CuyahogaModule>
+    <CuyahogaModuleName>Articles</CuyahogaModuleName>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**\*.hbm.xml" />
     <CuyahogaModuleFile Include="Install\Database\**\*.sql" DeployTo="Modules\Articles\Install\Database\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Core\Cuyahoga.Core.csproj" />
+    <!--
+    The site: Cuyahoga.Core and the base classes for modules (Cuyahoga.Web.Mvc). Not copied: the site has these
+    assemblies, and it loads the module at runtime.
+    -->
+    <ProjectReference Include="..\Web.Core\Cuyahoga.Web.Core.csproj" Private="false" />
   </ItemGroup>
 </Project>

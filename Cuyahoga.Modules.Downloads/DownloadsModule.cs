@@ -11,7 +11,7 @@ using Cuyahoga.Core.Service;
 using Cuyahoga.Core.Service.Files;
 using Cuyahoga.Core.Util;
 using Cuyahoga.Modules.Downloads.Domain;
-using Cuyahoga.Core.Util;
+using File = Cuyahoga.Modules.Downloads.Domain.File;
 
 namespace Cuyahoga.Modules.Downloads
 {

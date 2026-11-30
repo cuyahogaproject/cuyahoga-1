@@ -118,9 +118,13 @@ templates as an example and see Web.Core/README.md.
 *****************************************************************************
 CUSTOM MODULES
 *****************************************************************************
-- The WebForms user controls and admin pages of a module need an ASP.NET Core
-  project: module views (ModuleViewComponent) and admin pages (Razor Pages). See
-  Web.Core/README.md and the projects of the built-in modules.
+- A module is one ASP.NET Core project (a Razor class library) that references
+  Cuyahoga.Web.Core: the module class and domain, module views (ModuleViewComponent)
+  and admin pages (Razor Pages) instead of the WebForms user controls and pages. See
+  doc/Cuyahoga module development guide.md and the projects of the modules.
+- Deploy a module by copying its folder into Modules: the assemblies go in
+  Modules/{module}/bin (not in the folder of the site), the install scripts and
+  other files in Modules/{module}. Restart the site to load a new module.
 - Castle Windsor 6 and Castle.Core 5: AddComponent and the kernel indexers
   (kernel[typeof(X)], kernel["key"]) don't exist anymore; use
   Register(Component.For<X>()...) and Resolve.

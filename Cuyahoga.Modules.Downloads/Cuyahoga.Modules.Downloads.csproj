@@ -1,20 +1,34 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <!--
-  The Downloads module: the module class, the domain, the NHibernate mappings and the file type icons.
-  netstandard2.0, like Cuyahoga.Core. Its views and admin pages are in Cuyahoga.Modules.Downloads.Mvc.
+  The Downloads module: the module class, the domain and the NHibernate mappings, the list of files on the public
+  pages (view component) and the downloads (controller), the admin pages (Pages/Modules/Downloads), the texts
+  (Resources), the install scripts and the file type icons.
   -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Cuyahoga.Modules.Downloads</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- The version is in Properties/AssemblyInfo.cs: the module installer compares it with the database. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Deploy the module into the site after each build (Directory.Build.targets). -->
     <CuyahogaModule>true</CuyahogaModule>
+    <CuyahogaModuleName>Downloads</CuyahogaModuleName>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**\*.hbm.xml" />
     <CuyahogaModuleFile Include="Install\Database\**\*.sql" DeployTo="Modules\Downloads\Install\Database\" />
     <CuyahogaModuleFile Include="Images\*.gif" DeployTo="Modules\Downloads\Images\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Core\Cuyahoga.Core.csproj" />
+    <!--
+    The site: Cuyahoga.Core and the base classes for modules (Cuyahoga.Web.Mvc). Not copied: the site has these
+    assemblies, and it loads the module at runtime.
+    -->
+    <ProjectReference Include="..\Web.Core\Cuyahoga.Web.Core.csproj" Private="false" />
   </ItemGroup>
 </Project>

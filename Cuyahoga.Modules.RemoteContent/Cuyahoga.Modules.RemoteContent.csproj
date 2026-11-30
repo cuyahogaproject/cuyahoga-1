@@ -1,19 +1,32 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <!--
-  The RemoteContent module: the module class, the domain and the NHibernate mappings. netstandard2.0, like
-  Cuyahoga.Core. Its views and admin pages are in Cuyahoga.Modules.RemoteContent.Mvc.
+  The RemoteContent module: the module class, the domain and the NHibernate mappings, the view on the public pages, the
+  admin pages (Pages/Modules/RemoteContent) and the install scripts.
   -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Cuyahoga.Modules.RemoteContent</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- The version is in Properties/AssemblyInfo.cs: the module installer compares it with the database. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Deploy the module into the site after each build (Directory.Build.targets). -->
     <CuyahogaModule>true</CuyahogaModule>
+    <CuyahogaModuleName>RemoteContent</CuyahogaModuleName>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**\*.hbm.xml" />
     <CuyahogaModuleFile Include="Install\Database\**\*.sql" DeployTo="Modules\RemoteContent\Install\Database\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Core\Cuyahoga.Core.csproj" />
+    <!--
+    The site: Cuyahoga.Core and the base classes for modules (Cuyahoga.Web.Mvc). Not copied: the site has these
+    assemblies, and it loads the module at runtime.
+    -->
+    <ProjectReference Include="..\Web.Core\Cuyahoga.Web.Core.csproj" Private="false" />
   </ItemGroup>
 </Project>

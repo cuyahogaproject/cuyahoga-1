@@ -1,11 +1,31 @@
 <Project>
   <!--
-  Deploys the files of a module project into the site (Web.Core) after each build: CuyahogaModuleFile items (install
-  scripts, e-mail templates, images) are copied to Web.Core\%(DeployTo)%(RecursiveDir). The site serves the images of
-  the modules (Modules/*/Images) and reads the rest (Program.cs). A project opts in by setting the CuyahogaModule
+  Deploys a module project into the site (Web.Core) after each build. A project opts in by setting the CuyahogaModule
   property to true.
+
+  - The assembly of the module, its symbols and its satellite assemblies (the translated texts, {culture}/) go to
+    Web.Core\$(CuyahogaModuleBinDir): Modules\$(CuyahogaModuleName)\bin\ by default. The site loads the module
+    assemblies from there at startup (ModuleAssemblies).
+  - CuyahogaModuleFile items (install scripts, e-mail templates, images) are copied to
+    Web.Core\%(DeployTo)%(RecursiveDir). The site serves the images of the modules (Modules/*/Images) and reads the rest.
   -->
+  <PropertyGroup Condition="'$(CuyahogaModule)' == 'true' And '$(CuyahogaModuleBinDir)' == '' And '$(CuyahogaModuleName)' != ''">
+    <CuyahogaModuleBinDir>Modules\$(CuyahogaModuleName)\bin\</CuyahogaModuleBinDir>
+  </PropertyGroup>
+
   <Target Name="DeployCuyahogaModule" AfterTargets="Build" Condition="'$(CuyahogaModule)' == 'true'">
+    <Error Condition="'$(CuyahogaModuleBinDir)' == ''"
+           Text="Set CuyahogaModuleName (the name of the module type) or CuyahogaModuleBinDir in $(MSBuildProjectFile)." />
+    <ItemGroup>
+      <_CuyahogaModuleBinary Include="$(TargetPath)" />
+      <_CuyahogaModuleBinary Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+      <_CuyahogaModuleSatellite Include="$(TargetDir)*\$(TargetName).resources.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_CuyahogaModuleBinary)" DestinationFolder="$(CuyahogaSiteDir)$(CuyahogaModuleBinDir)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_CuyahogaModuleSatellite)"
+          DestinationFiles="@(_CuyahogaModuleSatellite->'$(CuyahogaSiteDir)$(CuyahogaModuleBinDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(CuyahogaModuleFile)"
           DestinationFiles="@(CuyahogaModuleFile->'$(CuyahogaSiteDir)%(DeployTo)%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />

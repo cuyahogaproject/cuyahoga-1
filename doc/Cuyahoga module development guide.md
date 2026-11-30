@@ -17,8 +17,7 @@ See also `Web.Core/README.md` for how the site works.
 - [The simplest module possible](#the-simplest-module-possible)
   - [The module project](#the-module-project)
   - [The module class](#the-module-class)
-  - [The web project and the view](#the-web-project-and-the-view)
-  - [Adding the module to the site](#adding-the-module-to-the-site)
+  - [The view](#the-view)
   - [The install script](#the-install-script)
   - [Running the first module](#running-the-first-module)
 - [Display dynamic content](#display-dynamic-content)
@@ -54,62 +53,78 @@ The examples are in C#.
 
 ## How a module is put together
 
-A module consists of two projects:
+A module is one project, `Cuyahoga.Modules.{Name}`: a Razor class library (net10.0) with
 
-| Project | Target | Contains |
-|---|---|---|
-| `Cuyahoga.Modules.{Name}` | netstandard2.0 | the module class, the domain classes, the NHibernate mappings, the install scripts and other files the site reads or serves (images, e-mail templates) |
-| `Cuyahoga.Modules.{Name}.Mvc` | net10.0 (Razor class library) | the view of the module on the public pages (a view component), optionally a module controller, the admin pages (Razor Pages) and the language resources |
+- the module class, the domain classes and the NHibernate mappings;
+- the view of the module on the public pages (a view component), optionally a module controller, the admin pages
+  (Razor Pages) and the language resources;
+- the install scripts and other files the site reads or serves (images, e-mail templates).
 
-The first project only references `Cuyahoga.Core`; the second references `Cuyahoga.Web.Mvc` (the base classes for
-module views, controllers and admin pages) and the first project.
+It references the site, `Cuyahoga.Web.Core`, for `Cuyahoga.Core` and the base classes for module views, controllers
+and admin pages (namespace `Cuyahoga.Web.Mvc`). The site doesn't reference the module: a module is deployed as a
+folder, `Modules/{Name}`, with its assembly in `Modules/{Name}/bin`, and the site loads it from there when it starts.
+So a module can be added to any Cuyahoga site without rebuilding the site.
 
-The site (`Web.Core`) references both projects. At runtime:
+At runtime:
 
-1. The module type is registered in the database (`cuyahoga_moduletype`) by the install script of the module, which
+1. At startup, the site loads the module assemblies from `Modules/*/bin` and adds them to MVC, so it knows their view
+   components, controllers, admin pages and views.
+2. The module type is registered in the database (`cuyahoga_moduletype`) by the install script of the module, which
    an administrator runs from Admin > Modules.
-2. When the module type is activated, `ModuleLoader` registers the module class in the Windsor container (together
+3. When the module type is activated, `ModuleLoader` registers the module class in the Windsor container (together
    with its module services, and its NHibernate mappings when it uses NHibernate).
-3. For every section of that module type on a page, the site creates the module (with the settings of the section and
+4. For every section of that module type on a page, the site creates the module (with the settings of the section and
    the path info of the url) and renders the view component that belongs to the module class. The site finds the view
    component, the controller and the admin pages by their base classes, so there is nothing to register.
 
-Don't add your own modules to the projects of the built-in modules (`Modules`, `Modules.Mvc`): that gets you in
-trouble when upgrading to a new Cuyahoga version.
+Don't add your own modules to the project of the built-in modules (`Modules`): that gets you in trouble when
+upgrading to a new Cuyahoga version.
 
 ## The simplest module possible
 
-It takes five steps to create a first module that shows 'Hello world':
+It takes four steps to create a first module that shows 'Hello world':
 
 1. A module project with a module class.
-2. A web project with a view component and its view.
-3. References from the site to both projects.
-4. An install script that registers the module type in the database.
-5. Installing the module and adding a section with it.
+2. A view component and its view.
+3. An install script that registers the module type in the database.
+4. Installing the module and adding a section with it.
 
 ### The module project
 
-Create a class library `Cuyahoga.Modules.Sample` next to the other projects and add it to `Cuyahoga.sln`:
+Create a Razor class library `Cuyahoga.Modules.Sample` next to the other projects and add it to `Cuyahoga.sln`:
 
 ```xml
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Cuyahoga.Modules.Sample</RootNamespace>
-    <!-- Deploy the CuyahogaModuleFile items into the site after each build (Directory.Build.targets). -->
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <Version>1.0.0</Version>
+    <!-- Deploy the module into the site after each build (Directory.Build.targets). -->
     <CuyahogaModule>true</CuyahogaModule>
+    <CuyahogaModuleName>Sample</CuyahogaModuleName>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.hbm.xml" />
     <CuyahogaModuleFile Include="Install\Database\**\*.sql" DeployTo="Modules\Sample\Install\Database\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Core\Cuyahoga.Core.csproj" />
+    <!-- The site: Cuyahoga.Core and the base classes for modules. Not copied: the site has these assemblies. -->
+    <ProjectReference Include="..\Web.Core\Cuyahoga.Web.Core.csproj" Private="false" />
   </ItemGroup>
 </Project>
 ```
 
-`CuyahogaModule` and the `CuyahogaModuleFile` items are explained in [Deployment](#deployment). The folder name in
-`DeployTo` (`Sample`) has to be the name of the module type (the `name` column of `cuyahoga_moduletype`).
+`CuyahogaModule`, `CuyahogaModuleName` and the `CuyahogaModuleFile` items are explained in
+[Deployment](#deployment). `CuyahogaModuleName` and the folder name in `DeployTo` (`Sample`) have to be the name of
+the module type (the `name` column of `cuyahoga_moduletype`).
+
+Don't add a reference from the site to the module: the site loads it from its folder.
 
 ### The module class
 
@@ -133,28 +148,7 @@ The module is created by the Windsor container, so its constructor can ask for C
 section on a page gets its own instance; the site sets `Section`, `SectionUrl` and the path info before the module is
 used.
 
-### The web project and the view
-
-Create a Razor class library `Cuyahoga.Modules.Sample.Mvc`:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk.Razor">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>Cuyahoga.Modules.Sample.Mvc</RootNamespace>
-    <Nullable>disable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-  </PropertyGroup>
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Web.Mvc\Cuyahoga.Web.Mvc.csproj" />
-    <ProjectReference Include="..\Cuyahoga.Modules.Sample\Cuyahoga.Modules.Sample.csproj" />
-  </ItemGroup>
-</Project>
-```
+### The view
 
 The view of a module on the public pages is a view component that derives from
 `Cuyahoga.Web.Mvc.ModuleViewComponent<TModule>`. It implements `RenderAsync()` and has access to the module
@@ -164,7 +158,7 @@ The view of a module on the public pages is a view component that derives from
 using Cuyahoga.Web.Mvc;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Cuyahoga.Modules.Sample.Mvc
+namespace Cuyahoga.Modules.Sample
 {
 	public class SampleViewComponent : ModuleViewComponent<SampleModule>
 	{
@@ -189,26 +183,12 @@ Add a `_ViewImports.cshtml` in the root of the project for the namespaces and th
 ```cshtml
 @using Cuyahoga.Core.Domain
 @using Cuyahoga.Web.Mvc
-@using Cuyahoga.Modules.Sample.Mvc
+@using Cuyahoga.Modules.Sample
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 ```
 
 The site wraps the output of the view in the section block (the title of the section and the edit links), so the
 view only renders the content.
-
-### Adding the module to the site
-
-The site only knows the modules it references. Add both projects to `Web.Core/Cuyahoga.Web.Core.csproj`, next to the
-built-in modules:
-
-```xml
-<ProjectReference Include="..\Cuyahoga.Modules.Sample\Cuyahoga.Modules.Sample.csproj" />
-<ProjectReference Include="..\Cuyahoga.Modules.Sample.Mvc\Cuyahoga.Modules.Sample.Mvc.csproj" />
-```
-
-The reference to the `.Mvc` project makes the view component, the controller and the admin pages part of the site
-(ASP.NET Core application parts). The module assembly is loaded by name, from the `assemblyname` column of
-`cuyahoga_moduletype`.
 
 ### The install script
 
@@ -237,20 +217,16 @@ go
 | `editpath` | The url of the entry admin page of the module, relative to the site root, or `NULL` when the module has no admin pages (see [Module administration](#module-administration)). |
 | `autoactivate` | Optional, default 1: activate the module type when the site starts. An administrator can switch this in Admin > Modules. |
 
-The version record and the assembly version are used for upgrades, see
-[Upgrade scripts and versions](#upgrade-scripts-and-versions). Give the assembly the same version:
-
-```xml
-<!-- in the PropertyGroup of Cuyahoga.Modules.Sample.csproj -->
-<Version>1.0.0</Version>
-```
+The version record and the assembly version (`<Version>` in the project file) are used for upgrades, see
+[Upgrade scripts and versions](#upgrade-scripts-and-versions): give them the same version.
 
 See [The database scripts](#the-database-scripts) for the MySQL and PostgreSQL scripts.
 
 ### Running the first module
 
-Build the solution and start `Web.Core`. The build of the module project copies the install scripts to
-`Web.Core/Modules/Sample/Install/Database`. Then:
+Build the solution and start `Web.Core`. The build of the module project deploys the module into
+`Web.Core/Modules/Sample`: the assembly in `bin`, the install scripts in `Install/Database`. The site loads it at
+startup; the log says "Modules: loaded ..., Cuyahoga.Modules.Sample". Then:
 
 1. Go to Admin > Modules. The `Sample` folder shows up as a module that isn't installed. Click Install.
 2. Create a section with the Sample module type (Admin > Sections, or on a page in Admin > Site) and put it in a
@@ -264,8 +240,7 @@ A module type that is installed or switched on is activated at the start of the 
 You can use any data access strategy in a module, but Cuyahoga uses NHibernate for persistence, and it is convenient
 to use it for the modules too: it takes away the boring work and makes the module database independent.
 
-The examples in this chapter are from the Downloads module (`Cuyahoga.Modules.Downloads` and
-`Cuyahoga.Modules.Downloads.Mvc`). Users can download files, and the download of a file can be restricted to one or
+The examples in this chapter are from the Downloads module (`Cuyahoga.Modules.Downloads`). Users can download files, and the download of a file can be restricted to one or
 more roles.
 
 ### The domain
@@ -276,6 +251,9 @@ classes: `File` has a `Section`, a `Publisher` (`User`) and `AllowedRoles` (`ILi
 
 NHibernate 5 only supports generic collections: use `IList<T>`, `ISet<T>` and `IDictionary<TKey, TValue>`. Make the
 public members `virtual` so NHibernate can create lazy-loading proxies.
+
+With implicit usings, a domain class named `File` clashes with `System.IO.File`; the Downloads module uses an alias
+(`using File = Cuyahoga.Modules.Downloads.Domain.File;`).
 
 ### Mapping the class to the database
 
@@ -510,13 +488,13 @@ for the administrator when a value is invalid.
 
 ## Module administration
 
-A module manages its content with admin pages: Razor Pages in the `.Mvc` project under `Pages/Modules/{Name}/`, with
+A module manages its content with admin pages: Razor Pages in the module project under `Pages/Modules/{Name}/`, with
 a model that derives from `Cuyahoga.Web.Mvc.ModuleAdminPageModel<TModule>`.
 
 ```cshtml
 @* Pages/Modules/Downloads/EditDownloads.cshtml *@
 @page "/Modules/Downloads/EditDownloads.aspx"
-@model Cuyahoga.Modules.Downloads.Mvc.Pages.Modules.Downloads.EditDownloadsModel
+@model Cuyahoga.Modules.Downloads.Pages.Modules.Downloads.EditDownloadsModel
 <div id="moduleadminpane">
 	<h1>Downloads management</h1>
 	<table class="tbl">
@@ -607,13 +585,15 @@ Set `DisplaySyndicationIcon = true` in the view component to show the RSS icon a
 
 ## Language resources
 
-The texts of a module in different languages are in resx files in the `Resources` folder of the `.Mvc` project:
+The texts of a module in different languages are in resx files in the `Resources` folder of the module project:
 `Resources/Strings.resx` (the default) and `Resources/Strings.{culture}.resx` (`Strings.nl.resx`, `Strings.de.resx`,
-...). The build embeds them.
+...). The build embeds the default texts in the module assembly and puts the translations in satellite assemblies
+(`{culture}/Cuyahoga.Modules.{Name}.resources.dll`), which are deployed with the module.
 
 `GetText("KEY")` in the view component returns the text in the language of the page (the culture of the node). It
 reads the resources `{namespace of the view component}.Resources.Strings`, so the view component has to be in the root
-namespace of the project. See the Downloads module.
+namespace of the project. See the Downloads module. (The built-in modules have a folder per module:
+`Search/Resources` with the view component in `Cuyahoga.Modules.Search`.)
 
 ## Stylesheets and scripts
 
@@ -765,21 +745,40 @@ So with every release that changes the database:
 
 ## Deployment
 
-A module needs these files in the site:
+A module is a folder in the `Modules` folder of the site, named after the module type:
 
-- the assemblies of both projects, in the folder of the site;
-- the install scripts and the other files the site reads, in `Web.Core/Modules/{Name}/`;
-- the images it serves, in `Web.Core/Modules/{Name}/Images/` (served at `/Modules/{Name}/Images/...`; the rest of the
-  `Modules` folder isn't served).
+```
+Modules/Downloads/
+  bin/Cuyahoga.Modules.Downloads.dll        the module assembly (and .pdb)
+  bin/nl/Cuyahoga.Modules.Downloads.resources.dll   the translations, one folder per culture
+  Install/Database/{database type}/*.sql    the install scripts
+  Images/*.gif                              served at /Modules/Downloads/Images/...
+```
 
-During development, the build takes care of all of this. The site references the projects, so their assemblies end up
-in the output of the site. A project with `<CuyahogaModule>true</CuyahogaModule>` copies its `CuyahogaModuleFile`
-items to `Web.Core/%(DeployTo)` after each build (`Directory.Build.targets`), keeping the folder structure. The
-Downloads module:
+Only `Modules/{Name}/Images` is served; the site reads the rest.
+
+**Adding a module to a site**: copy the folder into `Modules` and restart the site (in IIS: recycle the application
+pool). The site loads the module assemblies at startup only. Then install the module in Admin > Modules and add
+sections with it.
+
+The site loads every assembly in `Modules/*/bin` by name when something asks for it, and the assemblies that reference
+`Cuyahoga.Web.Core` as modules at startup. So a module can bring assemblies that it needs and the site doesn't have:
+put them in its `bin` folder as well. Assemblies that the site has (Cuyahoga.Core, NHibernate, Castle, ASP.NET Core)
+always come from the site; reference the same versions. A module assembly name has to be unique in the site. Problems
+with loading a module are in the log at startup ("Modules: ..."); the site starts without that module.
+
+**During development** the build takes care of this. A project with `<CuyahogaModule>true</CuyahogaModule>`
+deploys itself into the site after each build (`Directory.Build.targets`):
+
+- the assembly, its symbols and its satellite assemblies go to `Web.Core/Modules/$(CuyahogaModuleName)/bin`;
+- the `CuyahogaModuleFile` items are copied to `Web.Core/%(DeployTo)`, keeping the folder structure.
+
+The Downloads module:
 
 ```xml
 <PropertyGroup>
   <CuyahogaModule>true</CuyahogaModule>
+  <CuyahogaModuleName>Downloads</CuyahogaModuleName>
 </PropertyGroup>
 <ItemGroup>
   <EmbeddedResource Include="**\*.hbm.xml" />
@@ -788,5 +787,10 @@ Downloads module:
 </ItemGroup>
 ```
 
-`dotnet publish Web.Core -c Release` includes everything in `Web.Core/Modules`, so a published site has the module
-files as well. Deploy the published site; then install the module in Admin > Modules and add sections with it.
+Build the solution (or the module project) before starting the site: building only `Web.Core` doesn't build the
+modules. A module outside the Cuyahoga solution can do the same by importing these targets, or by copying its output
+to the module folder of a site.
+
+`dotnet publish Web.Core -c Release` includes everything in `Web.Core/Modules` (and the built-in modules in
+`Web.Core/Install/Modules/bin`), so a published site has the modules of the last build: build the solution with the
+same configuration first.

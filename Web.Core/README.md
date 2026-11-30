@@ -14,7 +14,9 @@ installer. It replaced the WebForms site (`Web`, removed): the pages kept their 
 
    The `Cuyahoga` settings have the names of the former `Cuyahoga.*` appSettings of `Web.config` (without the prefix);
    the `CUYAHOGA_*` environment variables override them.
-2. Build the solution (`dotnet build Cuyahoga.sln`): the module projects deploy their files into `Modules`.
+2. Build the solution (`dotnet build Cuyahoga.sln`): the module projects deploy themselves into `Modules` (and the
+   built-in modules into `Install/Modules/bin`). Building only this project doesn't build the modules: this project
+   doesn't reference them.
 3. Start this project (http://localhost:5080). On an empty database the installer starts (`/Install/Install.aspx`).
 
 The e2e tests (`e2e`) start this site on port 8081 with an empty database and an empty data folder (`e2e/.site-data`).
@@ -25,14 +27,28 @@ The e2e tests (`e2e`) start this site on port 8081 with an empty database and an
 |---|---|---|
 | `wwwroot` | admin and template stylesheets and images, `Images`, `Support` (CKEditor, file manager, calendar) | yes |
 | `Templates` | the templates: Razor layouts (compiled) | no |
-| `Install` | the install scripts of Cuyahoga.Core and the built-in modules | no |
-| `Modules` | the files of the modules (install scripts, e-mail templates, images), deployed by their builds | only `Modules/*/Images` |
+| `Install` | the install scripts of Cuyahoga.Core and the built-in modules, and the assembly of the built-in modules (`Install/Modules/bin`, deployed by its build) | no |
+| `Modules` | the modules, one folder each: assemblies (`bin`), install scripts, e-mail templates, images; deployed by their builds | only `Modules/*/Images` |
 | data folder (`DataPath`, default `App_Data`) | `files` (Downloads), `index` (search index), `UserFiles` (files of the editor) | only `/UserFiles` |
 
 `SitePaths` maps the virtual paths of Cuyahoga (`ApplicationPaths.MapPath("~/...")`) to these folders: `~/Admin`,
 `~/Images`, `~/Support` and `~/Templates` to `wwwroot`, `~/Modules` and `~/Install` to the site, everything else to
 the data folder. The site needs write access to the data folder and to `wwwroot/Templates` (the template stylesheets
 can be edited in the site administration).
+
+## Modules
+
+The site doesn't reference the modules: it loads them at startup (`ModuleAssemblies`), so a module is added to a
+site by copying its folder into `Modules` and restarting the site. A module is one project
+(`Cuyahoga.Modules.Downloads`, `.Articles`, `.RemoteContent`; the built-in modules are `Cuyahoga.Modules`) that
+references this project for the base classes of modules in `Mvc` (namespace `Cuyahoga.Web.Mvc`). Its build deploys
+it into `Modules/{Module}` (`Directory.Build.targets`): the assembly with its satellite assemblies in `bin`, and the
+install scripts and other files next to it.
+
+`ModuleAssemblies` makes the assemblies in `Modules/*/bin` and `Install/Modules/bin` loadable by name in the default
+load context, so the assembly-qualified names of the database, the NHibernate mappings and Windsor find them. The ones
+that reference this site are the modules: they're added to MVC as application parts (view components, controllers,
+Razor Pages, compiled views). Problems are logged at startup ("Modules: ..."), and the site starts without the module.
 
 ## Site administration
 
@@ -76,8 +92,7 @@ so the head of the page has the stylesheets and scripts that modules register.
   and images are in `wwwroot/Templates`.
 - **Module views** derive from `ModuleViewComponent<TModule>` (`Cuyahoga.Web.Mvc`) and return their views by full path
   (`~/Modules/{Module}/...`). `GetText` reads the texts of the module from `{namespace}.Resources.Strings` (resx files
-  in the .Mvc project of the module). The views of the built-in modules are in `Cuyahoga.Modules.Mvc`, the ones of the
-  other modules in their own project (`Cuyahoga.Modules.Downloads.Mvc`, `.Articles.Mvc`, `.RemoteContent.Mvc`).
+  in the project of the module).
   `UrlPager` pages a list like the Pager control of the WebForms site (`.../page/2` or `...?page=2`).
 - **Module controllers** derive from `ModuleController<TModule>` and are named after the module
   (`DownloadsController`). When the section in the url has a module with a controller, its Index action gets the

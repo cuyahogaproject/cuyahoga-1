@@ -21,8 +21,10 @@ Installing Cuyahoga from source.
 
           dotnet build Cuyahoga.sln
 
-      NuGet packages are restored automatically. The module projects deploy their files into
-      Web.Core/Modules, so the site runs from the Web.Core folder.
+      NuGet packages are restored automatically. The site doesn't reference the modules: the module
+      projects deploy themselves into Web.Core/Modules (and the built-in modules into
+      Web.Core/Install/Modules/bin), and the site loads them from there when it starts. So build the
+      solution, not only Web.Core, and the site runs from the Web.Core folder.
     - Set the connection string to the database that is created in step 2. The settings are in the
       "Cuyahoga" section of Web.Core/appsettings.json. Put machine-specific values in
       Web.Core/appsettings.local.json (git-ignored, optional), which overrides appsettings.json:

@@ -23,6 +23,10 @@ builder.Configuration
 	.AddEnvironmentVariables()
 	.AddCommandLine(args);
 
+// The modules: the site doesn't reference them, it loads them from their folders (Modules/{module}/bin, the built-in
+// modules from Install/Modules/bin). First, so everything after this finds the module assemblies by name.
+ModuleAssemblies moduleAssemblies = ModuleAssemblies.Load(builder.Environment.ContentRootPath);
+
 // Cuyahoga core: the unit of work lives per request, the core services come from Windsor.
 CuyahogaAppSettings settings = CuyahogaContainer.LoadSettings(builder.Configuration);
 builder.Services.AddSingleton(settings);
@@ -70,7 +74,9 @@ builder.Services.AddRazorPages(options =>
 });
 
 // The public pages (PublicSite): the template of the page with the views of its modules (PublicPageTransformer).
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+	// The view components, controllers, admin pages and views of the modules.
+	.ConfigureApplicationPartManager(moduleAssemblies.AddApplicationParts);
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<InstallationState>();
 builder.Services.AddSingleton<ModuleViewRegistry>();
@@ -86,6 +92,13 @@ builder.Services.AddSingleton<ISectionOutputCache>(services => services.GetRequi
 builder.Services.AddScoped<PublicPageTransformer>();
 
 var app = builder.Build();
+
+foreach (string problem in moduleAssemblies.Problems)
+{
+	app.Logger.LogWarning("Modules: {Problem}", problem);
+}
+app.Logger.LogInformation("Modules: loaded {Modules}.",
+	String.Join(", ", moduleAssemblies.Modules.Select(module => module.GetName().Name)));
 
 if (!app.Environment.IsDevelopment())
 {

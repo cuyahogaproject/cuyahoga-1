@@ -35,6 +35,13 @@ const site = spawn('dotnet', [siteDll], {
   env: {
     ...process.env,
     ...(await recreateDatabase()),
+    // The tests expect the texts and formats (dates) of en-US, the culture of the CI runner. Without this, macOS and
+    // Linux use the culture of LANG (C.UTF-8 is the invariant culture).
+    LANG: 'en_US.UTF-8',
+    LC_ALL: 'en_US.UTF-8',
+    // There is no mail server for the tests (sending e-mail fails), also when one is listening on localhost:25.
+    CUYAHOGA_SMTPHOST: 'localhost',
+    CUYAHOGA_SMTPPORT: '1',
     ASPNETCORE_ENVIRONMENT: 'Production',
     ASPNETCORE_URLS: `http://localhost:${port}`,
     DataPath: dataPath,

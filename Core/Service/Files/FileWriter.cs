@@ -11,7 +11,8 @@ namespace Cuyahoga.Core.Service.Files
 	/// </summary>
 	public class FileWriter : ITransactionResource
 	{
-		private string _tempDir = Environment.GetEnvironmentVariable("TEMP");
+		// The temp folder of the system (TEMP on Windows, TMPDIR elsewhere), unless the TempDir setting is set.
+		private string _tempDir = Path.GetTempPath();
 
 		private IList _createdFiles = new ArrayList();
 		private IList _deletedFiles = new ArrayList();

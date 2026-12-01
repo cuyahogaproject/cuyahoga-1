@@ -80,10 +80,10 @@
 			<tr>
 				<td>Position</td>
 				<td>@if (Model.ShowUp)
-					{<input type="image" name="btnUp" id="p_btnUp" src="Images/upred.gif" alt="Move up" style="border-width:0px;" />}@if (Model.ShowDown)
-					{<input type="image" name="btnDown" id="p_btnDown" src="Images/downred.gif" alt="Move down" style="border-width:0px;" />}@if (Model.ShowLeft)
-					{<input type="image" name="btnLeft" id="p_btnLeft" src="Images/leftred.gif" alt="Move left" style="border-width:0px;" />}@if (Model.ShowRight)
-					{<input type="image" name="btnRight" id="p_btnRight" src="Images/rightred.gif" alt="Move right" style="border-width:0px;" />}</td>
+					{<input type="image" name="btnUp" id="p_btnUp" src="~/Admin/Images/upred.gif" alt="Move up" style="border-width:0px;" />}@if (Model.ShowDown)
+					{<input type="image" name="btnDown" id="p_btnDown" src="~/Admin/Images/downred.gif" alt="Move down" style="border-width:0px;" />}@if (Model.ShowLeft)
+					{<input type="image" name="btnLeft" id="p_btnLeft" src="~/Admin/Images/leftred.gif" alt="Move left" style="border-width:0px;" />}@if (Model.ShowRight)
+					{<input type="image" name="btnRight" id="p_btnRight" src="~/Admin/Images/rightred.gif" alt="Move right" style="border-width:0px;" />}</td>
 			</tr>
 			<tr>
 				<td>Culture</td>
@@ -211,9 +211,9 @@
 						<td style="text-align:right">@nodeSection.CacheDuration</td>
 						<td>
 							@if (nodeSection.CanMoveUp())
-							{<a id="@(rowId)_hplSectionUp" href="@(currentUrl)&amp;SectionId=@nodeSection.Id&amp;Action=MoveUp"><img src="Images/upred.gif" alt="Move up" style="border-width:0px;" /></a>}
+							{<a id="@(rowId)_hplSectionUp" href="@(currentUrl)&amp;SectionId=@nodeSection.Id&amp;Action=MoveUp"><img src="~/Admin/Images/upred.gif" alt="Move up" style="border-width:0px;" /></a>}
 							@if (nodeSection.CanMoveDown())
-							{<a id="@(rowId)_hplSectionDown" href="@(currentUrl)&amp;SectionId=@nodeSection.Id&amp;Action=MoveDown"><img src="Images/downred.gif" alt="Move down" style="border-width:0px;" /></a>}
+							{<a id="@(rowId)_hplSectionDown" href="@(currentUrl)&amp;SectionId=@nodeSection.Id&amp;Action=MoveDown"><img src="~/Admin/Images/downred.gif" alt="Move down" style="border-width:0px;" /></a>}
 						</td>
 						<td>
 							@if (adminUrl != null)

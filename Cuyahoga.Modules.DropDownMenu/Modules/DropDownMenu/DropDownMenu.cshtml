@@ -1,0 +1,102 @@
+@model DropDownMenuModel
+@*
+The menu with the drop downs. The stylesheet and the script were Css/menu.css and Script/menu.js of the module; they are
+here because the site only serves the images of the modules.
+The drop downs are positioned on the page, not in the menu: the navigation bar of the template hides its overflow.
+*@
+<style>
+	.menustyle { width: 100%; }
+	.menustyle:after { content: "."; display: block; height: 0; clear: both; visibility: hidden; }
+	.menustyle ul li { display: inline; }
+	.menustyle ul li a { color: #fff; padding: 0px 16px 2px 3px; margin: 0; text-decoration: none; background: transparent; }
+	.menustyle ul li div a:hover { color: #C33035 !important; }
+	.menustyle ul li.last { display: inline; margin-right: 0px; }
+
+	.dropmenudiv { position: absolute; line-height: 12px !important; z-index: 100; background-color: #464646; visibility: hidden; padding: 1px 0; }
+	.dropmenudiv a { width: auto !important; display: block !important; text-indent: 8px !important; height: 20px !important;
+		padding: 5px 5px 0 0 !important; text-decoration: none !important; color: #fff !important; font-size: 12px !important;
+		font-weight: normal !important; letter-spacing: -0.2px; overflow: visible !important; line-height: 15px; }
+	.dropmenudiv a.first { border: none !important; }
+	.dropmenudiv a:hover { padding: 5px 5px 0 0 !important; display: block !important; left: 0 !important; }
+	#globalmenu li { padding-right: 0; padding-left: 0; }
+</style>
+
+<div id="menu_area" class="menustyle">
+	<ul>
+		<li><a href="@Model.Home.Url" target="@Model.Home.Target">@Model.Home.Title</a></li>
+		@foreach (var item in Model.Items)
+		{
+			<li>
+				@* Razor writes data- attributes also when the value is null: only the links with a drop down get one. *@
+				@if (item.Children.Count == 0)
+				{
+					<a href="@item.Link.Url" target="@item.Link.Target">@item.Link.Title</a>
+				}
+				else
+				{
+					<a href="@item.Link.Url" target="@item.Link.Target" data-dropdown="@item.DropDownId">@item.Link.Title</a>
+					<div id="@item.DropDownId" class="dropmenudiv">
+						@for (int i = 0; i < item.Children.Count; i++)
+						{
+							var child = item.Children[i];
+							<a href="@child.Url" target="@child.Target" class="@(i == 0 ? "first" : null)">@child.Title</a>
+						}
+					</div>
+				}
+			</li>
+		}
+		@if (Model.AdminUrl != null)
+		{
+			<li><a href="@Model.AdminUrl">Admin</a></li>
+		}
+	</ul>
+</div>
+
+<script>
+	(function () {
+		var area = document.getElementById("menu_area");
+		var current = null;
+		var hideTimer = null;
+
+		function hide() {
+			if (current) {
+				current.menu.style.visibility = "hidden";
+				current.link.classList.remove("active");
+				current = null;
+			}
+		}
+
+		// Hide the drop down a moment after the mouse leaves the link or the drop down, so it can move between them.
+		function delayHide() {
+			clearTimeout(hideTimer);
+			hideTimer = setTimeout(hide, 250);
+		}
+
+		function show(link, menu) {
+			clearTimeout(hideTimer);
+			if (current && current.menu !== menu) {
+				hide();
+			}
+			var rect = link.getBoundingClientRect();
+			var left = rect.left;
+			// Keep the drop down inside the window: align it with the right side of the link when it doesn't fit.
+			if (left + menu.offsetWidth > document.documentElement.clientWidth - 15) {
+				left = rect.right - menu.offsetWidth;
+			}
+			menu.style.left = (left + window.scrollX) + "px";
+			menu.style.top = (rect.bottom + window.scrollY + 1) + "px";
+			menu.style.visibility = "visible";
+			current = { link: link, menu: menu };
+		}
+
+		area.querySelectorAll("a[data-dropdown]").forEach(function (link) {
+			var menu = document.getElementById(link.getAttribute("data-dropdown"));
+			link.addEventListener("mouseenter", function () { show(link, menu); });
+			link.addEventListener("mouseleave", delayHide);
+			// The link of the drop down that the mouse is in looks active.
+			menu.addEventListener("mouseenter", function () { clearTimeout(hideTimer); link.classList.add("active"); });
+			menu.addEventListener("mouseleave", delayHide);
+			menu.addEventListener("click", delayHide);
+		});
+	})();
+</script>

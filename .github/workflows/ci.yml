@@ -18,8 +18,7 @@ permissions:
 jobs:
   build-and-test:
     name: Build and test
-    # The .NET SDK, SQL Server LocalDB, Node.js and the .NET Framework 4.8 targeting pack (for the net48 unit tests)
-    # come with the image.
+    # The .NET SDK, SQL Server LocalDB and Node.js come with the image.
     runs-on: windows-2025
     timeout-minutes: 45
 
@@ -49,11 +48,7 @@ jobs:
       - name: Build
         run: dotnet build Cuyahoga.sln -c Debug -v minimal
 
-      - name: Unit tests (net48)
-        run: Tests/Cuyahoga.Core.Tests/bin/Debug/net48/Cuyahoga.Core.Tests.exe
-
-      # Cuyahoga.Core is netstandard2.0: test it on .NET 10 as well.
-      - name: Unit tests (net10.0)
+      - name: Unit tests of Cuyahoga.Core
         run: dotnet Tests/Cuyahoga.Core.Tests/bin/Debug/net10.0/Cuyahoga.Core.Tests.dll
 
       - name: Unit tests of the ASP.NET Core site

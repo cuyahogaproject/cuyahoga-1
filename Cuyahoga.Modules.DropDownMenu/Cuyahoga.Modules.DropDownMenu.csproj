@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!--
+  The DropDownMenu module: the main menu with a drop down of the child pages for each page (the menu of the New Red
+  template on cuyahoga-project.org). The module class, the view on the public pages and the install scripts.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cuyahoga.Modules.DropDownMenu</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- The version is in Properties/AssemblyInfo.cs: the module installer compares it with the database. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Deploy the module into the site after each build (Directory.Build.targets). -->
+    <CuyahogaModule>true</CuyahogaModule>
+    <CuyahogaModuleName>DropDownMenu</CuyahogaModuleName>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <CuyahogaModuleFile Include="Install\Database\**\*.sql" DeployTo="Modules\DropDownMenu\Install\Database\" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+    The site: Cuyahoga.Core and the base classes for modules (Cuyahoga.Web.Mvc). Not copied: the site has these
+    assemblies, and it loads the module at runtime.
+    -->
+    <ProjectReference Include="..\Web.Core\Cuyahoga.Web.Core.csproj" Private="false" />
+  </ItemGroup>
+</Project>

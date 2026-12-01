@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Runs the netstandard2.0 build of Core on .NET Framework (like the web site) and on .NET 10. -->
-    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <!-- Runs the netstandard2.0 build of Core on .NET 10. -->
+    <TargetFramework>net10.0</TargetFramework>
     <!-- xUnit v3 test projects are executables. -->
     <OutputType>Exe</OutputType>
     <LangVersion>latest</LangVersion>
@@ -16,7 +16,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Also brings System.Configuration (ConfigurationManager package) on both targets. -->
+    <!-- Also brings System.Configuration (ConfigurationManager package). -->
     <ProjectReference Include="..\..\Core\Cuyahoga.Core.csproj" />
   </ItemGroup>
 </Project>

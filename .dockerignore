@@ -1,0 +1,18 @@
+# Only the sources go into the build: no build output, local site data, deployed modules, IDE or test leftovers.
+**/bin/
+**/obj/
+.git/
+.github/
+.idea/
+.vs/
+e2e/
+TestResults/
+Web/
+Web.Mvc/
+Modules.Mvc/
+Web.Core/Modules/
+Web.Core/App_Data/
+Web.Core/appsettings.local.json
+**/*.user
+Dockerfile
+.dockerignore

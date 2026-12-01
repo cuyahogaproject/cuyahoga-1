@@ -114,11 +114,19 @@ app.UseSiteFiles(dataPath);
 app.UseMiddleware<NHibernateSessionMiddleware>();
 // The admin folder without trailing slash goes to the folder (like IIS does), so the relative links of the admin pages
 // work. The routes ignore the trailing slash, so this can't be left to the admin home page route.
+// The admin urls are also normalized to the case of the folder (/admin/Users.aspx -> /Admin/Users.aspx): the routes
+// ignore case, but the static files (wwwroot/Admin) don't on a case-sensitive file system (Linux, Docker), and the
+// relative links of the admin pages take the case of the url.
 app.Use(async (context, next) =>
 {
-	if (String.Equals(context.Request.Path.Value, "/admin", StringComparison.OrdinalIgnoreCase))
+	string path = context.Request.Path.Value ?? String.Empty;
+	bool isAdminFolder = String.Equals(path, "/admin", StringComparison.OrdinalIgnoreCase);
+	bool isInAdminFolder = path.StartsWith("/admin/", StringComparison.OrdinalIgnoreCase);
+	if (isAdminFolder || (isInAdminFolder && !path.StartsWith("/Admin/", StringComparison.Ordinal)
+		&& (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))))
 	{
-		context.Response.Redirect(context.Request.PathBase + context.Request.Path + "/" + context.Request.QueryString, permanent: true);
+		string normalizedPath = "/Admin" + (isAdminFolder ? "/" : path.Substring("/admin".Length));
+		context.Response.Redirect(context.Request.PathBase + normalizedPath + context.Request.QueryString, permanent: true);
 		return;
 	}
 	await next(context);

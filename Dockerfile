@@ -1,4 +1,4 @@
-# The Cuyahoga site (Web.Core) with its modules, for hosting in a container (Coolify).
+# The Cuyahoga site (Web.Core) with its modules, for hosting in a container.
 #
 # Configuration comes from environment variables, at least:
 #   CUYAHOGA_CONNECTIONSTRING   Host=...;Port=5432;Database=...;Username=...;Password=...
@@ -33,15 +33,15 @@ RUN dotnet build Cuyahoga.sln -c Release --no-restore \
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-# curl for the health check (Coolify runs its health checks with curl or wget inside the container). The data folder,
-# owned by the (non-root) app user: a new named volume mounted here takes over this ownership.
+# curl for the health check (HEALTHCHECK below; container hosts often run theirs with curl inside the container).
+# The data folder, owned by the (non-root) app user: a new named volume mounted here takes over this ownership.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data && chown "$APP_UID" /data
 
 ENV DataPath=/data \
-    # Behind the reverse proxy of Coolify (Traefik), which terminates HTTPS: take the scheme and client address from the
+    # Behind a reverse proxy that terminates HTTPS: take the scheme and client address from the
     # X-Forwarded-* headers, so the site builds https:// urls (feeds, sitemap, redirects).
     ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 

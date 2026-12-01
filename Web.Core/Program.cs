@@ -41,7 +41,7 @@ builder.Services.AddCuyahogaCoreServices(container);
 // The files of the site: public files in wwwroot, install scripts in the site folder, data in the data folder.
 string dataPath = SitePaths.Configure(builder);
 
-// The health check of the host (Coolify, docker HEALTHCHECK): /health answers as soon as the site runs.
+// The health check of the container host (docker HEALTHCHECK): /health answers as soon as the site runs.
 builder.Services.AddHealthChecks();
 
 // The modules of the database, activated before every page of this site.

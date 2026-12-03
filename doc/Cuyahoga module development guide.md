@@ -44,7 +44,7 @@ See also `Web.Core/README.md` for how the site works.
 ## Requirements
 
 - The .NET SDK 10. Visual Studio 2022 or newer, Rider, or the `dotnet` command line.
-- The Cuyahoga sources, built and running (see `Install.txt`). It doesn't matter which database you use: modules that
+- The Cuyahoga sources, built and running (see `README.md`). It doesn't matter which database you use: modules that
   follow this guide are database independent, but they need install scripts for every database type (SQL Server,
   MySQL and PostgreSQL).
 - Some experience with ASP.NET Core MVC (view components, Razor) and Razor Pages.

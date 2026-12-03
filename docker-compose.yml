@@ -1,0 +1,51 @@
+# Cuyahoga (built from the Dockerfile) with a PostgreSQL database.
+#
+#   docker compose up -d --build
+#
+# Then browse to http://localhost:8080: on an empty database the site redirects to the installer
+# (/Install/Install.aspx), which creates the tables and the admin account.
+#
+# Change the database password with an .env file next to this one (POSTGRES_PASSWORD=...), not here. It is only
+# applied when the database volume is created for the first time.
+
+name: cuyahoga
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cuyahoga}
+      POSTGRES_USER: ${POSTGRES_USER:-cuyahoga}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cuyahoga}
+    volumes:
+      # Since PostgreSQL 18 the image keeps its data under /var/lib/postgresql (in a folder per major version).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cuyahoga:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CUYAHOGA_CONNECTIONSTRING: "Host=db;Port=5432;Database=${POSTGRES_DB:-cuyahoga};Username=${POSTGRES_USER:-cuyahoga};Password=${POSTGRES_PASSWORD:-cuyahoga}"
+      CUYAHOGA_NHIBERNATEDRIVER: NHibernate.Driver.NpgsqlDriver
+      CUYAHOGA_NHIBERNATEDIALECT: NHibernate.Dialect.PostgreSQL83Dialect
+      CUYAHOGA_SMTPHOST: ${CUYAHOGA_SMTPHOST:-localhost}
+    ports:
+      - "${CUYAHOGA_PORT:-8080}:8080"
+    volumes:
+      - web-data:/data
+
+volumes:
+  db-data:
+  web-data:
